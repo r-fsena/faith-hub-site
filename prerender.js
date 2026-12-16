@@ -113,6 +113,8 @@ async function prerender() {
   }
 
   const rawTemplate = fs.readFileSync(templatePath, 'utf-8');
+  // Runtime event pages use this clean template and public JSON, without rebuilding the site.
+  fs.writeFileSync(path.resolve(__dirname, 'dist/event-template.html'), rawTemplate, 'utf-8');
   const { render } = await import(pathToFileURL(ssrEntryPath).href);
 
   for (const route of routes) {
@@ -169,8 +171,7 @@ async function prerender() {
     console.log(`✅ Pre-rendered route: ${route.path} -> ${route.outDir}/index.html`);
   }
 
-  // Limpar diretório dist-ssr temporário
-  fs.rmSync(path.resolve(__dirname, 'dist-ssr'), { recursive: true, force: true });
+  // Keep the SSR bundle for the dedicated /e/* runtime; static marketing routes remain in dist.
 }
 
 prerender().catch((err) => {

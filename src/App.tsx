@@ -18,12 +18,16 @@ import { MuralOracaoPage } from './pages/MuralOracaoPage';
 import { CarteirinhaDigitalPage } from './pages/CarteirinhaDigitalPage';
 import { CultosAoVivoPage } from './pages/CultosAoVivoPage';
 import { DevocionaisPage } from './pages/DevocionaisPage';
+import { PublicEventPage } from './pages/PublicEventPage';
+import { eventPath, publicEventPayload } from './event-commerce/publicEvent';
+import type { PublicEventPayload } from './event-commerce/publicEvent';
 
 interface AppProps {
   initialPath?: string;
+  initialEvent?: PublicEventPayload;
 }
 
-export function App({ initialPath }: AppProps = {}) {
+export function App({ initialPath, initialEvent }: AppProps = {}) {
   const [currentPath] = useState(() => {
     if (initialPath) return initialPath.replace(/\/+$/, '') || '/';
     if (typeof window !== 'undefined') {
@@ -46,6 +50,17 @@ export function App({ initialPath }: AppProps = {}) {
   };
 
   const isHome = currentPath === '/' || currentPath === '';
+  const eventRoute = eventPath(currentPath);
+  if (eventRoute) {
+    let bootstrapped = initialEvent;
+    if (!bootstrapped && typeof document !== 'undefined') {
+      try {
+        const payload = document.getElementById('faith-event-data')?.textContent;
+        if (payload) bootstrapped = publicEventPayload(JSON.parse(payload));
+      } catch { /* Invalid bootstrap is ignored and the public API is queried. */ }
+    }
+    return <PublicEventPage churchSlug={eventRoute.church} eventSlug={eventRoute.event} initialData={bootstrapped} />;
+  }
 
   const renderContent = () => {
     switch (currentPath) {

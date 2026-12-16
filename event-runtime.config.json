@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "build": "npm ci && npm run typecheck && npm run build",
+  "start": "node event-server.mjs",
+  "runtime": "nodejs22",
+  "artifacts": ["dist", "dist-ssr", "event-server.mjs", "package.json", "package-lock.json"],
+  "environment": ["VITE_EVENTS_API_URL", "EVENTS_API_URL", "EVENT_SITE_ORIGIN", "PORT", "HOST"],
+  "route": "/e/*",
+  "static_assets": "/assets/*",
+  "cache": "no-store",
+  "hosting": {
+    "provider": "AWS Amplify Hosting Compute",
+    "platform": "WEB_COMPUTE",
+    "build": "npm run build:hosting",
+    "artifact_directory": ".amplify-hosting",
+    "manifest": ".amplify-hosting/deploy-manifest.json",
+    "compute_entrypoint": "compute/default/server.mjs",
+    "compute_port": 3000,
+    "ssr_service_role": "Required for CloudWatch Logs; review the app-scoped IAM role before release.",
+    "ssr_compute_role": "Not required: this renderer only requests the public HTTPS API and does not access AWS resources."
+  },
+  "notes": "The Amplify package is prepared locally, not deployed. Route /e/* to Compute and exclude /e from the app-level SPA fallback while preserving the 34 explicit marketing rules. Client and SSR must use the same explicitly configured Events API. Record platform, build spec, IAM and rule changes plus rollback in the authorized release manifest."
+}
