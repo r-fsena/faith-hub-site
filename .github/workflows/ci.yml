@@ -27,4 +27,4 @@ jobs:
           VITE_EVENTS_API_URL: https://events-api.example.test
           EVENTS_API_URL: https://events-api.example.test
           EVENT_SITE_ORIGIN: https://events-site.example.test
-      - run: node --test tests/event-ssr.test.cjs tests/event-presentation.test.cjs tests/event-hosting.test.cjs tests/buyer-phone.test.cjs
+      - run: node --test tests/event-ssr.test.cjs tests/event-presentation.test.cjs tests/event-hosting.test.cjs tests/buyer-phone.test.cjs tests/buyer-cpf.test.cjs
